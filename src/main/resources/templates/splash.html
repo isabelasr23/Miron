@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bem-vindo ao Miron</title>
+    <link rel="stylesheet" th:href="@{/Style/splash.css}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+</head>
+<body>
+     <div class="logo">
+        <img th:src="@{/Assets/logo1 1.svg}" alt="Miron Logo">
+        <img th:src="@{/Assets/miron-logo.svg}" alt="Miron Logo">
+    </div>
+    
+    <div class="welcome-message">
+        <h1>Resultados são construídos</h1>
+        <p>Acompanhe seus treinos, registre sua evolução e mantenha o foco todos os dias.</p>
+    </div>
+
+    <button class="signup-button" th:onclick="|window.location.href='@{/cadastrar}'|">Cadastrar</button>
+    
+    <div class="login-link-container">
+        <p>Já tem conta? </p>
+        <a th:href="@{/login}" class="login-link">Entrar</a>
+    </div>
+   
+    
+</body>
+</html>

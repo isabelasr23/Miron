@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Carlos</title>
+    <link rel="stylesheet" th:href="@{/Style/global.css}">
+    <link rel="stylesheet" th:href="@{/Style/home.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo-reduzida">
+            <img th:src="@{/Assets/miron-logo.svg}" alt="Miron Logo">
+        </div>
+        <div class="user-info">
+            <p th:text="'Olá, ' + ${usuario.nome}">Olá, Usuário</p>
+            <a th:href="@{/logout}" class="botao-sair">Sair</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="sequencia">
+            <section class="calendario-semanal">
+                <h2>Sequência semanal 🔥</h2>
+                    <div class="progresso">
+                        <ul class="lista-dias">
+                            <li th:class="${usuario.diasConcluidos.contains('D')} ? 'dia concluido' : 'dia'"><span>D</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('S')} ? 'dia concluido' : 'dia'"><span>S</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('T')} ? 'dia concluido' : 'dia'"><span>T</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('Q')} ? 'dia concluido' : 'dia'"><span>Q</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('Q2')} ? 'dia concluido' : 'dia'"><span>Q</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('S2')} ? 'dia concluido' : 'dia'"><span>S</span></li>
+                            <li th:class="${usuario.diasConcluidos.contains('S3')} ? 'dia concluido' : 'dia'"><span>S</span></li>
+                        </ul>
+                    </div>
+            </section>  
+        </div>
+        
+
+        <section class="continuar-treino" th:if="${ultimoTreino != null}">
+            <div class="texto-continuar">
+                <h2>Continuar </h2>
+                <p>Com base no seu último treino</p>
+            </div>
+            
+            <div class="card-treino">
+                <div class="texto-treino">
+                    <h3 th:text="${ultimoTreino.nome}">Treino</h3>
+                    <p th:text="${ultimoTreino.foco}">Foco</p>
+                </div>
+
+                <a th:href="@{'/treino/' + ${ultimoTreino.id}}" class="botao-continuar">Continuar</a>
+            </div>
+        </section>
+
+        <section class="treinos">
+            <div class="topo">
+                <h2>Treinos</h2>
+                <button class="botao-adicionar">+ Adicionar Treino</button>
+            </div>
+
+            <p th:if="${#lists.isEmpty(usuario.treinos)}" style="text-align: center; margin-top: 20px; color: #666;">Nenhum treino cadastrado</p>
+
+            <ul class="lista-treinos" th:unless="${#lists.isEmpty(usuario.treinos)}">
+                <li class="card-treino-lista" th:each="treino : ${usuario.treinos}">
+                    <a th:href="@{'/treino/' + ${treino.id}}" class="link-card">
+                        <div class="texto-treino">
+                            <h3 th:text="${treino.nome}">Treino</h3>
+                            <p th:text="${treino.foco}">Foco</p>
+                        </div>
+                        <img th:src="@{/Assets/chevron-right.svg}" alt="Ver" class="seta-card">
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </main>
+</body>
+</html>
