@@ -40,7 +40,7 @@ main {
 }
 
 .titulo-treino {
-    gap: 0px;
+    gap: 0;
 }
 
 .detalhes h2 {
@@ -66,9 +66,15 @@ main {
     font-weight: 700;
 }
 
+.titulo-treino h1.editando, .titulo-treino p.editando {
+    outline: none;
+    border-bottom: 1px dashed #ea9617;
+    cursor: text;
+}
+
 .titulo-treino p {
     font-size: 14px;
-    color: #2ECC71; 
+    color: #2ECC71;
 }
 
 .lista-exercicios {
@@ -138,7 +144,7 @@ main {
 }
 
 .input-inline-nome::placeholder {
-    color: rgba(255,255,255,0.3);
+    color: rgba(255, 255, 255, 0.3);
 }
 
 .controles-adicao {

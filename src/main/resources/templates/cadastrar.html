@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastrar</title>
-     <link rel="stylesheet" th:href="@{/Style/cadastrar.css}">
-
+    <link rel="stylesheet" th:href="@{/Style/cadastrar.css}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
@@ -16,43 +15,33 @@
             <h1 id="titulo-topo">Crie sua conta</h1>
             <p id="descricao-topo">Comece a registrar seus treinos</p>
         </div>
-
     </div>
-
     <div class="content">
         <div class="forms">
+            <p class="mensagem-erro" th:if="${erroCadastro}" th:text="${erroCadastro}">Erro ao cadastrar</p>
             <form id="formCadastro" th:action="@{/cadastrar}" method="post">
-
-                <!-- ETAPA 1 -->
                 <div class="step active">
                     <div class="input-usuario">
                         <label>Usuário</label>
-                        <input type="text" name="nomeUsuario">
+                        <input type="text" name="nomeUsuario" id="nomeUsuario">
                     </div>
-
                     <div class="input-email">
                         <label>Email</label>
-                        <input type="email" name="email">
+                        <input type="email" name="email" id="email">
                     </div>
-
                     <div class="input-password">
                         <label>Senha</label>
-                        <input type="password" name="senha">
+                        <input type="password" name="senha" id="senha" minlength="6">
                     </div>
-
                     <div class="input-password">
                         <label>Confirmar senha</label>
-                        <input type="password">
+                        <input type="password" id="confirmarSenha">
                     </div>
-
                     <div class="botoes">
                         <button type="button" class="prev"><img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar"></button>
                         <button type="button" class="next"><img th:src="@{/Assets/seta-direita.svg}" alt="Próximo"></button>
                     </div>
                 </div>
-
-                <!-- ETAPA 2 -->
-
                 <div class="step">
                     <div class="input-foto">
                         <label>Foto de Perfil</label>
@@ -62,110 +51,78 @@
                         </label>
                         <input type="file" id="input-foto" accept="image/*" style="display: none;">
                     </div>
-
                     <div class="input-usuario">
                         <label>Nome</label>
                         <input type="text" name="nome">
                     </div>
-
                     <div class="input-usuario">
                         <label>Idade</label>
                         <input type="number" name="idade">
                     </div>
-
                     <div class="input-usuario">
                         <label>Peso</label>
                         <input type="number" name="peso">
                     </div>
-
                     <div class="input-usuario">
                         <label>Altura</label>
                         <input type="number" name="altura">
                     </div>
-
                     <div class="botoes">
                         <button type="button" class="prev"><img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar"></button>
                         <button type="button" class="next"><img th:src="@{/Assets/seta-direita.svg}" alt="Próximo"></button>
                     </div>
                 </div>
-
-
-                <!-- ETAPA 3 -->
-
                 <div class="step">
-
                     <div class="opcoes">
                         <label class="opcao">
                         <input type="radio" name="nivelTreino" value="Começando">
                         <span>Estou começando agora</span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="nivelTreino" value="Pouco tempo">
                         <span>Treino a pouco tempo </span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="nivelTreino" value="Um tempo">
                         <span>Treino há um tempo</span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="nivelTreino" value="Bastante tempo">
                         <span>Treino há bastante tempo </span>
                         </label>
-
                     </div>
-
                     <div class="botoes">
                         <button type="button" class="prev"><img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar"></button>
                         <button type="button" class="next"><img th:src="@{/Assets/seta-direita.svg}" alt="Próximo"></button>
                     </div>
-
                 </div>
-
-
-
-                <!-- ETAPA 4 -->
-
                 <div class="step">
-
                     <div class="opcoes">
-
                         <label class="opcao">
                         <input type="radio" name="frequenciaSemanal" value="1-2">
                         <span>1 a 2 vezes por semana</span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="frequenciaSemanal" value="3">
                         <span>3 vezes por semana</span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="frequenciaSemanal" value="4-5">
                         <span>4 a 5 vezes por semana</span>
                         </label>
-
                         <label class="opcao">
                         <input type="radio" name="frequenciaSemanal" value="6+">
                         <span>6 ou mais vezes por semana</span>
                         </label>
-
                     </div>
-
                     <div class="botoes">
                         <button type="button" class="prev"><img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar"></button>
                         <button type="submit">Finalizar</button>
                     </div>
-
                 </div>
-        
             </form>
         </div>
     </div>
-
     <script th:src="@{/script/script.js}"></script>
-    
 </body>
 </html>

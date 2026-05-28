@@ -32,6 +32,22 @@ body {
     margin-top: 4px;
 }
 
+.mensagem-erro,
+.mensagem-sucesso {
+    width: 338px;
+    margin: 8px 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mensagem-erro {
+    color: #ff8a80;
+}
+
+.mensagem-sucesso {
+    color: #2ECC71;
+}
+
 .input-email, .input-password {
     display: flex;
     width: 338px;

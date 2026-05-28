@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treino - Míron</title>
+    <link rel="stylesheet" th:href="@{/Style/global.css}">
+    <link rel="stylesheet" th:href="@{/Style/executar-treino.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .exercicio-card.fechado .series-container { display: none; }
+        .exercicio-card.aberto .series-container { display: block; }
+        .acoes-series { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+        .btn-concluir-exercicio { height: 28px; padding: 0 14px; border: none; border-radius: 20px; background-color: #2ECC71; color: #FFF; font-size: 12px; font-weight: 700; font-family: 'Poppins', sans-serif; cursor: pointer; transition: opacity 0.2s; }
+        .btn-concluir-exercicio:hover { opacity: 0.9; }
+        .exercicio-card.concluido { background-color: #111 !important; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="detalhes">
+        <a th:href="@{'/treino/' + ${treino.id}}" class="botao-voltar">
+            <img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar">
+        </a>
+        <h2>Treino</h2>
+    </div>
+</header>
+<main>
+    <section class="treino-info">
+        <h1 th:text="${treino.nome}">Treino A</h1>
+        <p th:text="${treino.foco}">Glúteos + Posterior de Coxa</p>
+        <div class="tempo-treino">
+            <span id="timer">00:00:00</span>
+        </div>
+        <div class="acoes-treino">
+            <button class="btn-pausar" type="button" id="btnPausar">Ⅱ Pausar</button>
+            <button class="btn-finalizar" type="button" th:onclick="'finalizarTreino(' + ${treino.id} + ')'">Finalizar Treino</button>
+        </div>
+    </section>
+    <section class="lista-treino">
+        <h3 id="contadorProgresso" th:text="'0 de ' + ${#lists.size(treino.treinoExercicios)}">0 de 8</h3>
+        <div th:each="item, iterStat : ${treino.treinoExercicios}">
+            <article th:class="'exercicio-card ' + (${iterStat.first} ? 'aberto' : 'fechado')">
+                <div class="exercicio-resumo">
+                    <img th:src="@{/Assets/miron-logo.svg}" th:alt="${item.exercicio.nome}">
+                    <div class="exercicio-texto">
+                        <h4 th:text="${item.exercicio.nome}">Mesa Flexora</h4>
+                        <div class="tags">
+                            <span>SÉRIES <strong th:text="${item.series}">4</strong></span>
+                            <span>SÉRIE DE AQUECIMENTO?</span>
+                            <span th:class="${item.aquecimento} ? 'tag-sim' : 'tag-nao'" th:text="${item.aquecimento} ? 'Sim' : 'Não'">Sim</span>
+                        </div>
+                    </div>
+                    <button class="btn-expandir" type="button" th:text="${iterStat.first} ? '⌃' : '⌄'">⌃</button>
+                </div>
+                <div class="series-container">
+                    <div class="series-header">
+                        <span>SÉRIE</span>
+                        <span>REPETIÇÕES</span>
+                        <span>CARGA</span>
+                    </div>
+                    <div th:each="i : ${#numbers.sequence(1, item.series)}" class="serie-linha">
+                        <span class="serie-numero" th:text="${i}">1</span>
+                        <div class="controle-reps">
+                            <button type="button" onclick="alterarReps(this, -1)">−</button>
+                            <span th:text="${item.repeticoes}">12</span>
+                            <button type="button" onclick="alterarReps(this, 1)">+</button>
+                        </div>
+                        <input type="text" value="0 Kg" onfocus="removerKg(this)" onblur="formatarKg(this)" onkeypress="return apenasNumeros(event)">
+                    </div>
+                    <div class="acoes-series">
+                        <button class="btn-adicionar-serie" type="button" onclick="adicionarSerie(this)">Adicionar série</button>
+                        <button class="btn-concluir-exercicio" type="button" onclick="concluirExercicio(this)">Concluir Exercício</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+<script th:inline="javascript">
+    let segundos = 0;
+    let intervalo;
+    let pausado = false;
+    function iniciarCronometro() {
+        intervalo = setInterval(() => {
+            if (!pausado) {
+                segundos++;
+                const hrs = Math.floor(segundos / 3600);
+                const mins = Math.floor((segundos % 3600) / 60);
+                const secs = segundos % 60;
+                document.getElementById('timer').innerText = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+    }
+    document.getElementById('btnPausar').addEventListener('click', function() {
+        pausado = !pausado;
+        this.innerText = pausado ? '▶ Retomar' : 'Ⅱ Pausar';
+    });
+    iniciarCronometro();
+    document.querySelectorAll('.btn-expandir').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const card = this.closest('.exercicio-card');
+            const isAberto = card.classList.contains('aberto');
+            if (isAberto) {
+                card.classList.remove('aberto');
+                card.classList.add('fechado');
+                this.innerText = '⌄';
+            } else {
+                card.classList.remove('fechado');
+                card.classList.add('aberto');
+                this.innerText = '⌃';
+            }
+        });
+    });
+    document.querySelectorAll('.exercicio-resumo').forEach(resumo => {
+        resumo.addEventListener('click', function() {
+            const btn = this.querySelector('.btn-expandir');
+            btn.click();
+        });
+    });
+    function alterarReps(btn, delta) {
+        const span = btn.parentNode.querySelector('span');
+        let valor = parseInt(span.innerText) + delta;
+        if (valor < 0) valor = 0;
+        span.innerText = valor;
+    }
+    function adicionarSerie(btn) {
+        const container = btn.closest('.series-container');
+        const linhas = container.querySelectorAll('.serie-linha');
+        const novaOrdem = linhas.length + 1;
+        const ultimaReps = linhas.length > 0 ? linhas[linhas.length-1].querySelector('.controle-reps span').innerText : '10';
+        const novaLinha = document.createElement('div');
+        novaLinha.className = 'serie-linha';
+        novaLinha.innerHTML = `
+            <span class="serie-numero">${novaOrdem}</span>
+            <div class="controle-reps">
+                <button type="button" onclick="alterarReps(this, -1)">−</button>
+                <span>${ultimaReps}</span>
+                <button type="button" onclick="alterarReps(this, 1)">+</button>
+            </div>
+            <input type="text" value="0 Kg" onfocus="removerKg(this)" onblur="formatarKg(this)" onkeypress="return apenasNumeros(event)">
+        `;
+        container.insertBefore(novaLinha, btn.parentNode);
+    }
+    function finalizarTreino(id) {
+        if(confirm('Deseja finalizar o treino e salvar seu progresso?')) {
+            window.location.href = '/home?treino-finalizado=true';
+        }
+    }
+    function apenasNumeros(evt) {
+        var charCode = (evt.which) ? evt.which : evt.keyCode;
+        if (charCode > 31 && (charCode < 48 || charCode > 57) && charCode !== 44 && charCode !== 46) return false;
+        return true;
+    }
+    function removerKg(input) {
+        let valor = input.value.replace(' Kg', '');
+        input.value = valor === '0' ? '' : valor;
+    }
+    function formatarKg(input) {
+        let valor = input.value.trim().replace(',', '.');
+        if (valor === '' || isNaN(valor)) {
+            input.value = '0 Kg';
+        } else {
+            input.value = valor + ' Kg';
+        }
+    }
+    let exerciciosConcluidos = 0;
+    const totalExercicios = [[${#lists.size(treino.treinoExercicios)}]];
+    function concluirExercicio(btn) {
+        const card = btn.closest('.exercicio-card');
+        if (!card.classList.contains('concluido')) {
+            exerciciosConcluidos++;
+            document.getElementById('contadorProgresso').innerText = `${exerciciosConcluidos} de ${totalExercicios}`;
+        }
+        card.classList.add('concluido');
+        card.classList.remove('aberto');
+        card.classList.add('fechado');
+        const expandBtn = card.querySelector('.btn-expandir');
+        if (expandBtn) expandBtn.innerText = '⌄';
+    }
+</script>
+</body>
+</html>

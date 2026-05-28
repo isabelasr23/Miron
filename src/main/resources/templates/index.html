@@ -18,6 +18,9 @@
         <h1>Continue sua evolução</h1>
         <p>Faça login para acompanhar seus treinos e seu progresso.</p>
     </div>
+
+    <p class="mensagem-sucesso" th:if="${param.cadastro}">Cadastro realizado. Entre com seu email e senha.</p>
+    <p class="mensagem-erro" th:if="${param.error}">Email ou senha inválidos.</p>
     
     <form th:action="@{/login}" method="post">
         <div class="input-email">

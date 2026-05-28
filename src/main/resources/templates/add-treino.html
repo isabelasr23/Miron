@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Adicionar Treino - ' + ${usuario.nome}">Adicionar Treino - Miron</title>
+    <link rel="stylesheet" th:href="@{/Style/global.css}">
+    <link rel="stylesheet" th:href="@{/Style/add-treino.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .hidden { display: none !important; }
+        #listaCatalogo { display: none; }
+        #listaCatalogo.show { display: block; }
+        #containerSelecionados {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .chip { transition: all 0.2s; }
+        .chip.active { background-color: #2ECC71 !important; color: white !important; border-color: #2ECC71 !important; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="detalhes">
+        <a th:href="@{/home}" class="botao-voltar">
+            <img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar">
+        </a>
+        <h2>Adicionar Treino</h2>
+    </div>
+</header>
+<main>
+    <div class="forms">
+        <form id="formCadastroTreino" class="form-treino" th:action="@{/treino}" th:object="${treino}" method="post">
+            <section class="form-section">
+                <div class="section-title">
+                    <span class="number-box">1</span>
+                    <label for="nomeTreino">Nome do Treino</label>
+                </div>
+                <input type="text" id="nomeTreino" th:field="*{nome}" placeholder="Ex: Treino de Costas" required autocomplete="off">
+            </section>
+            <section class="form-section">
+                <div class="section-title">
+                    <span class="number-box">2</span>
+                    <p>Selecione os Grupos musculares</p>
+                </div>
+                <div class="grupo-categoria">
+                    <h4>Superiores</h4>
+                    <button type="button" class="chip">Peito</button>
+                    <button type="button" class="chip">Costas</button>
+                    <button type="button" class="chip">Ombro</button>
+                    <button type="button" class="chip">Tríceps</button>
+                    <button type="button" class="chip">Bíceps</button>
+                </div>
+                <div class="grupo-categoria">
+                    <h4>Inferiores</h4>
+                    <button type="button" class="chip">Quadríceps</button>
+                    <button type="button" class="chip">Posterior de coxa</button>
+                    <button type="button" class="chip">Glúteos</button>
+                    <button type="button" class="chip">Panturrilhas</button>
+                </div>
+                <div class="grupo-categoria">
+                    <h4>Core</h4>
+                    <button type="button" class="chip">Abdômen</button>
+                    <button type="button" class="chip">Lombar</button>
+                </div>
+                <input type="hidden" th:field="*{foco}" id="focoTreino">
+            </section>
+            <section class="form-section">
+                <div class="section-title">
+                    <span class="number-box">3</span>
+                    <p>Selecione os Exercícios</p>
+                </div>
+                <div class="buscar-exercicio">
+                    <input type="search" id="inputBusca" placeholder="Buscar exercícios" autocomplete="off">
+                    <button type="button" class="btn-filtro" id="btnFiltrar">☷</button>
+                </div>
+                <div class="lista-exercicios" id="listaCatalogo">
+                    <div th:each="ex : ${catalogo}" class="exercicio-item hidden" th:data-nome="${ex.nome}" th:data-grupo="${ex.grupoMuscular}" th:data-id="${ex.id}">
+                        <img th:src="@{/Assets/miron-logo.svg}" alt="">
+                        <div class="info-exercicio" style="flex: 1;">
+                            <p><strong th:text="${ex.nome}">Nome</strong><br><span th:text="${ex.grupoMuscular}" style="font-size: 11px; color: #2ECC71;">Grupo</span></p>
+                        </div>
+                        <button type="button" class="btn-add" th:data-id="${ex.id}" th:data-nome="${ex.nome}">+</button>
+                    </div>
+                </div>
+            </section>
+            <section class="form-section">
+                <div class="section-title">
+                    <span class="number-box">4</span>
+                    <p>Detalhes dos Exercícios</p>
+                </div>
+                <div class="detalhes-header">
+                    <span>Exercício</span>
+                    <span>Séries</span>
+                    <span>Série Aq.</span>
+                </div>
+                <div id="containerSelecionados"></div>
+            </section>
+            <button type="submit" class="salvar-treino">Salvar</button>
+        </form>
+    </div>
+</main>
+<script>
+    const focoInput = document.getElementById('focoTreino');
+    const chips = document.querySelectorAll('.chip');
+    const inputBusca = document.getElementById('inputBusca');
+    const btnFiltrar = document.getElementById('btnFiltrar');
+    const containerSelecionados = document.getElementById('containerSelecionados');
+    const listaCatalogo = document.getElementById('listaCatalogo');
+    const exerciciosItens = document.querySelectorAll('.exercicio-item');
+    const botoesAdicionar = document.querySelectorAll('.btn-add');
+    let selecionados = [];
+    let filtroPorChipAtivo = false;
+    chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            chip.classList.toggle('active');
+            atualizarFocoInput();
+            if (filtroPorChipAtivo) filtrarExercicios();
+        });
+    });
+    botoesAdicionar.forEach(botao => {
+        botao.addEventListener('click', () => {
+            adicionarExercicio(Number(botao.dataset.id), botao.dataset.nome);
+        });
+    });
+    function atualizarFocoInput() {
+        const ativos = Array.from(document.querySelectorAll('.chip.active')).map(c => c.textContent);
+        focoInput.value = ativos.join(', ');
+    }
+    inputBusca.addEventListener('input', filtrarExercicios);
+    btnFiltrar.addEventListener('click', () => {
+        filtroPorChipAtivo = !filtroPorChipAtivo;
+        btnFiltrar.style.backgroundColor = filtroPorChipAtivo ? '#27ae60' : '#2ECC71';
+        filtrarExercicios();
+    });
+    function filtrarExercicios() {
+        const termo = inputBusca.value.toLowerCase();
+        const ativos = Array.from(document.querySelectorAll('.chip.active')).map(c => c.textContent.toLowerCase());
+        if (termo === '' && !filtroPorChipAtivo) {
+            listaCatalogo.classList.remove('show');
+            exerciciosItens.forEach(item => item.classList.add('hidden'));
+            return;
+        }
+        listaCatalogo.classList.add('show');
+        exerciciosItens.forEach(item => {
+            const nome = item.getAttribute('data-nome').toLowerCase();
+            const grupo = item.getAttribute('data-grupo').toLowerCase();
+            const matchNome = nome.includes(termo);
+            const matchGrupo = ativos.length === 0 || ativos.some(a => grupo.includes(a) || a.includes(grupo));
+            if (matchNome && matchGrupo) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+    function adicionarExercicio(id, nome) {
+        if (selecionados.find(ex => ex.id === id)) return;
+        selecionados.push({ id, nome, series: 4, aquecimento: false });
+        renderizarPasso4();
+    }
+    function removerExercicio(id) {
+        selecionados = selecionados.filter(ex => ex.id !== id);
+        renderizarPasso4();
+    }
+    function renderizarPasso4() {
+        containerSelecionados.innerHTML = '';
+        selecionados.forEach((ex, index) => {
+            const row = document.createElement('div');
+            row.className = 'detalhe-exercicio';
+            row.innerHTML = `
+                <div class="card-exercicio">
+                    <img src="/Assets/miron-logo.svg" alt="">
+                    <p>${ex.nome}</p>
+                    <button type="button" onclick="removerExercicio(${ex.id})">−</button>
+                </div>
+                <input type="number" name="treinoExercicios[${index}].series" min="1" value="${ex.series}" oninput="atualizarEstado(${index}, 'series', this.value)">
+                <input type="checkbox" name="treinoExercicios[${index}].aquecimento" ${ex.aquecimento ? 'checked' : ''} onchange="atualizarEstado(${index}, 'aquecimento', this.checked)">
+                <input type="hidden" name="treinoExercicios[${index}].exercicio.id" value="${ex.id}">
+                <input type="hidden" name="treinoExercicios[${index}].repeticoes" value="12">
+            `;
+            containerSelecionados.appendChild(row);
+        });
+    }
+    function atualizarEstado(index, campo, valor) {
+        selecionados[index][campo] = valor;
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('formCadastroTreino').reset();
+        chips.forEach(c => c.classList.remove('active'));
+        focoInput.value = '';
+        selecionados = [];
+        containerSelecionados.innerHTML = '';
+        inputBusca.value = '';
+        listaCatalogo.classList.remove('show');
+    });
+</script>
+</body>
+</html>

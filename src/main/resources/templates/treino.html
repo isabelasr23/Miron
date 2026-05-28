@@ -16,32 +16,36 @@
             <a th:href="@{/home}" class="botao-voltar">
                 <img th:src="@{/Assets/seta-esquerda.svg}" alt="Voltar">
             </a>
-
             <h2>Detalhes treino</h2>
         </div>
     </header>
-
     <main>
         <div class="header-treino">
             <div class="titulo-treino">
-                <h1 th:text="${treino.nome}">Treino</h1>
-                <p th:text="${treino.foco}">Foco</p>
+                <h1 th:text="${treino.nome}" id="nomeTreinoHeader" oninput="document.getElementById('inputNomeTreino').value = this.innerText">Treino</h1>
+                <p th:text="${treino.foco}" id="focoTreinoHeader" oninput="document.getElementById('inputFocoTreino').value = this.innerText">Foco</p>
                 <button type="button" id="btnApagarTreino" class="botao-apagar-treino" style="display: none;" th:onclick="'apagarTreino(' + ${treino.id} + ')'">Apagar treino</button>
             </div>
             <button class="botao-editar-topo" id="btnEditar" onclick="toggleEditMode()">Editar treino</button>
             <button class="botao-salvar-topo" id="btnSalvar" onclick="saveChanges()" style="display: none;">Salvar</button>
         </div>
-
         <section class="exercicios">
-            <p th:if="${#lists.isEmpty(treino.exercicios)}" id="msgVazio" style="text-align: center; margin-top: 20px; color: #666;">Nenhum exercício cadastrado para este treino.</p>
-            
+            <p th:if="${#lists.isEmpty(treino.treinoExercicios)}" id="msgVazio" style="text-align: center; margin-top: 20px; color: #666;">Nenhum exercício cadastrado para este treino.</p>
             <form id="formTreino" th:action="@{'/treino/' + ${treino.id} + '/editar'}" th:object="${treino}" method="post">
-                <ul class="lista-exercicios" id="listaExercicios" th:unless="${#lists.isEmpty(treino.exercicios)}">
-                    
-                    <!-- NOVO: Card de Adicionar Exercício (Apenas no Modo Edição) -->
+                <input type="hidden" th:field="*{nome}" id="inputNomeTreino">
+                <input type="hidden" th:field="*{foco}" id="inputFocoTreino">
+                <ul class="lista-exercicios" id="listaExercicios">
                     <li class="card-exercicio card-adicionar" id="cardAdicionar" style="display: none;">
                         <div class="info-exercicio">
-                            <input type="text" id="novoNome" placeholder="Nome do exercício..." class="input-inline-nome">
+                            <select id="novoExercicio" class="input-inline-nome">
+                                <option value="">Selecione um exercício...</option>
+                                <option th:each="exercicioCatalogo : ${catalogo}"
+                                        th:value="${exercicioCatalogo.id}"
+                                        th:text="${exercicioCatalogo.nome}"
+                                        th:data-grupo="${exercicioCatalogo.grupoMuscular}">
+                                    Exercício
+                                </option>
+                            </select>
                             <div class="controles-adicao">
                                 <div class="controle-series">
                                     <button type="button" class="btn-mini" onclick="alterarNovaSerie(-1)">-</button>
@@ -59,77 +63,69 @@
                         </div>
                         <button type="button" class="botao-adicionar-vazado" onclick="adicionarExercicioALista()">Adicionar</button>
                     </li>
-
-                    <li class="card-exercicio" th:each="exercicio, iterStat : ${treino.exercicios}" th:id="'exercicio-' + ${exercicio.id}">
+                    <li class="card-exercicio" th:each="item, iterStat : ${treino.treinoExercicios}" th:id="'exercicio-' + ${item.id}">
                         <div class="info-exercicio">
                             <div class="nome-exercicio-container">
-                                <h3 th:text="${exercicio.nome}">Nome do Exercício</h3>
-                                <span class="tag-aquecimento" 
-                                      th:id="'tag-aquecimento-' + ${iterStat.index}" 
-                                      th:style="${exercicio.aquecimento} ? 'display:block' : 'display:none'">Aquecimento</span>
+                                <h3 th:text="${item.exercicio.nome}">Nome do Exercício</h3>
+                                <span class="tag-aquecimento" th:id="'tag-aquecimento-' + ${iterStat.index}" th:style="${item.aquecimento} ? 'display:block' : 'display:none'">Aquecimento</span>
                             </div>
-                            
-                            <!-- Modo Leitura -->
-                            <p class="txt-detalhes" th:id="'txt-detalhes-' + ${iterStat.index}" th:text="${exercicio.series} + ' séries x ' + ${exercicio.repeticoes} + ' repetições'"></p>
-                            
-                            <!-- Modo Edição (Escondido) -->
+                            <p class="txt-detalhes" th:id="'txt-detalhes-' + ${iterStat.index}" th:text="${item.series} + ' séries x ' + ${item.repeticoes} + ' repetições'"></p>
                             <div class="controles-edicao" style="display: none;">
                                 <div class="controle-series">
                                     <button type="button" class="btn-mini" th:onclick="'alterarSerie(' + ${iterStat.index} + ', -1)'">-</button>
-                                    <span class="val-series" th:id="'span-series-' + ${iterStat.index}" th:text="${exercicio.series}">4</span>
+                                    <span class="val-series" th:id="'span-series-' + ${iterStat.index}" th:text="${item.series}">4</span>
                                     <button type="button" class="btn-mini" th:onclick="'alterarSerie(' + ${iterStat.index} + ', 1)'">+</button>
                                     <span class="label-mini">séries</span>
-                                    
-                                    <!-- Campos ocultos para enviar ao servidor -->
-                                    <input type="hidden" th:field="*{exercicios[__${iterStat.index}__].id}">
-                                    <input type="hidden" th:field="*{exercicios[__${iterStat.index}__].nome}">
-                                    <input type="hidden" th:field="*{exercicios[__${iterStat.index}__].repeticoes}">
-                                    <input type="hidden" th:id="'input-series-' + ${iterStat.index}" th:field="*{exercicios[__${iterStat.index}__].series}">
+                                    <input type="hidden" th:field="*{treinoExercicios[__${iterStat.index}__].id}">
+                                    <input type="hidden" th:field="*{treinoExercicios[__${iterStat.index}__].exercicio.id}">
+                                    <input type="hidden" th:field="*{treinoExercicios[__${iterStat.index}__].repeticoes}">
+                                    <input type="hidden" th:id="'input-series-' + ${iterStat.index}" th:field="*{treinoExercicios[__${iterStat.index}__].series}">
                                 </div>
-                                
                                 <div class="controle-aquecimento">
                                     <label class="switch-label">
-                                        <input type="checkbox" th:id="'check-aquecimento-' + ${iterStat.index}" th:field="*{exercicios[__${iterStat.index}__].aquecimento}" th:onchange="'toggleTag(' + ${iterStat.index} + ')'">
+                                        <input type="checkbox" th:id="'check-aquecimento-' + ${iterStat.index}" th:field="*{treinoExercicios[__${iterStat.index}__].aquecimento}" th:onchange="'toggleTag(' + ${iterStat.index} + ')'">
                                         <span>Aquecimento</span>
                                     </label>
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- Botão de Remover (Escondido) -->
-                        <button type="button" class="botao-remover" style="display: none;" th:onclick="'removerExercicio(' + ${exercicio.id} + ')'">
-                             Remover
-                        </button>
+                        <button type="button" class="botao-remover" style="display: none;" th:onclick="'removerExercicio(' + ${item.id} + ')'">Remover</button>
                     </li>
                 </ul>
             </form>
         </section>
-
-        <button class="botao-iniciar" id="btnIniciar">Iniciar Treino</button>
+        <a th:href="@{'/treino/' + ${treino.id} + '/executar'}" class="botao-iniciar" id="btnIniciar">Iniciar Treino</a>
     </main>
-
     <script th:inline="javascript">
         function toggleEditMode() {
             const isEditing = document.getElementById('btnSalvar').style.display === 'block';
-            
             document.getElementById('btnEditar').style.display = isEditing ? 'block' : 'none';
             document.getElementById('btnSalvar').style.display = isEditing ? 'none' : 'block';
             document.getElementById('btnIniciar').style.display = isEditing ? 'flex' : 'none';
             document.getElementById('btnApagarTreino').style.display = isEditing ? 'none' : 'block';
             document.getElementById('cardAdicionar').style.display = isEditing ? 'none' : 'flex';
-            
+            const nomeHeader = document.getElementById('nomeTreinoHeader');
+            const focoHeader = document.getElementById('focoTreinoHeader');
+            if (!isEditing) {
+                nomeHeader.contentEditable = "true";
+                focoHeader.contentEditable = "true";
+                nomeHeader.classList.add('editando');
+                focoHeader.classList.add('editando');
+            } else {
+                nomeHeader.contentEditable = "false";
+                focoHeader.contentEditable = "false";
+                nomeHeader.classList.remove('editando');
+                focoHeader.classList.remove('editando');
+            }
             const controles = document.querySelectorAll('.controles-edicao');
             const textos = document.querySelectorAll('.txt-detalhes');
             const botoesRemover = document.querySelectorAll('.botao-remover');
-            
             controles.forEach(c => c.style.display = isEditing ? 'none' : 'flex');
             textos.forEach(t => t.style.display = isEditing ? 'block' : 'none');
             botoesRemover.forEach(b => b.style.display = isEditing ? 'none' : 'block');
         }
-
         function apagarTreino(id) {
             if(confirm('ATENÇÃO: Você tem certeza que deseja apagar o treino inteiro? Esta ação não pode ser desfeita.')) {
-                // Cria um formulário temporário para enviar o POST de deleção
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = '/treino/' + id + '/deletar';
@@ -137,27 +133,24 @@
                 form.submit();
             }
         }
-
         function alterarNovaSerie(delta) {
             const span = document.getElementById('novaSerie');
             let val = parseInt(span.innerText) + delta;
             if (val < 1) val = 1;
             span.innerText = val;
         }
-
         function adicionarExercicioALista() {
-            const nome = document.getElementById('novoNome').value;
+            const select = document.getElementById('novoExercicio');
+            const exercicioId = select.value;
+            const nome = select.options[select.selectedIndex].text;
             const serie = document.getElementById('novaSerie').innerText;
             const aquecimento = document.getElementById('novoAquecimento').checked;
-
-            if (!nome) {
-                alert('Por favor, digite o nome do exercício.');
+            if (!exercicioId) {
+                alert('Por favor, selecione um exercício.');
                 return;
             }
-
             const lista = document.getElementById('listaExercicios');
             const index = lista.querySelectorAll('li:not(.card-adicionar)').length;
-
             const li = document.createElement('li');
             li.className = 'card-exercicio';
             li.innerHTML = `
@@ -172,14 +165,13 @@
                             <span class="val-series">${serie}</span>
                             <button type="button" class="btn-mini" onclick="this.previousElementSibling.innerText = parseInt(this.previousElementSibling.innerText) + 1; this.parentNode.querySelector('.input-series').value = this.previousElementSibling.innerText">+</button>
                             <span class="label-mini">séries</span>
-                            
-                            <input type="hidden" name="exercicios[${index}].nome" value="${nome}">
-                            <input type="hidden" class="input-series" name="exercicios[${index}].series" value="${serie}">
-                            <input type="hidden" name="exercicios[${index}].repeticoes" value="10">
+                            <input type="hidden" name="treinoExercicios[${index}].exercicio.id" value="${exercicioId}">
+                            <input type="hidden" class="input-series" name="treinoExercicios[${index}].series" value="${serie}">
+                            <input type="hidden" name="treinoExercicios[${index}].repeticoes" value="10">
                         </div>
                         <div class="controle-aquecimento">
                             <label class="switch-label">
-                                <input type="checkbox" name="exercicios[${index}].aquecimento" ${aquecimento ? 'checked' : ''} onchange="document.getElementById('tag-aquecimento-new-${index}').style.display = this.checked ? 'block' : 'none'">
+                                <input type="checkbox" name="treinoExercicios[${index}].aquecimento" ${aquecimento ? 'checked' : ''} onchange="document.getElementById('tag-aquecimento-new-${index}').style.display = this.checked ? 'block' : 'none'">
                                 <span>Aquecimento</span>
                             </label>
                         </div>
@@ -187,14 +179,12 @@
                 </div>
                 <button type="button" class="botao-remover" onclick="this.parentNode.remove()">Remover</button>
             `;
-
             lista.appendChild(li);
-
-            document.getElementById('novoNome').value = '';
+            select.value = '';
             document.getElementById('novaSerie').innerText = '1';
             document.getElementById('novoAquecimento').checked = false;
+            document.getElementById('msgVazio')?.remove();
         }
-
         function alterarSerie(index, delta) {
             const span = document.getElementById('span-series-' + index);
             const input = document.getElementById('input-series-' + index);
@@ -203,7 +193,6 @@
             span.innerText = val;
             input.value = val;
         }
-
         function toggleTag(index) {
             const checkbox = document.getElementById('check-aquecimento-' + index);
             const tag = document.getElementById('tag-aquecimento-' + index);
@@ -211,17 +200,24 @@
                 tag.style.display = checkbox.checked ? 'block' : 'none';
             }
         }
-
         function removerExercicio(id) {
             if(confirm('Deseja remover este exercício?')) {
                 const el = document.getElementById('exercicio-' + id);
-                el.style.opacity = '0.3';
-                el.style.pointerEvents = 'none';
-                // Aqui poderíamos adicionar um campo hidden "deletado"
+                el.remove();
             }
         }
-
+        function reindexarExercicios() {
+            const itens = document.querySelectorAll('#listaExercicios > li.card-exercicio:not(.card-adicionar)');
+            itens.forEach((item, index) => {
+                item.querySelectorAll('[name*="treinoExercicios["]').forEach(input => {
+                    input.name = input.name.replace(/treinoExercicios\[\d+]/, `treinoExercicios[${index}]`);
+                });
+            });
+        }
         function saveChanges() {
+            document.getElementById('inputNomeTreino').value = document.getElementById('nomeTreinoHeader').innerText;
+            document.getElementById('inputFocoTreino').value = document.getElementById('focoTreinoHeader').innerText;
+            reindexarExercicios();
             document.getElementById('formTreino').submit();
         }
     </script>

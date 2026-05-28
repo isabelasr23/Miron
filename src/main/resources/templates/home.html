@@ -59,8 +59,10 @@
         <section class="treinos">
             <div class="topo">
                 <h2>Treinos</h2>
-                <button class="botao-adicionar">+ Adicionar Treino</button>
+                <a th:href="@{/treino/novo}" class="botao-adicionar">+ Adicionar Treino</a>
             </div>
+
+            <!-- Form removido pois agora usamos uma página dedicada -->
 
             <p th:if="${#lists.isEmpty(usuario.treinos)}" style="text-align: center; margin-top: 20px; color: #666;">Nenhum treino cadastrado</p>
 

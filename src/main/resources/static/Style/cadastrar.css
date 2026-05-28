@@ -54,6 +54,14 @@ body {
     margin-top: 32px;
 }
 
+.mensagem-erro {
+    width: 338px;
+    margin: 0 0 18px;
+    color: #ff8a80;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 .input-usuario, .input-email, .input-password {
     display: flex;
     width: 338px;
@@ -238,4 +246,20 @@ border-color:#2ECC71;
 background:#2ECC71;
 border-color:#2ECC71;
 
+}
+
+input.error {
+    border: 1.5px solid #E74C3C !important;
+}
+
+.mensagem-erro {
+    width: 338px;
+    background-color: rgba(231, 76, 60, 0.15);
+    color: #E74C3C;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 600;
 }
